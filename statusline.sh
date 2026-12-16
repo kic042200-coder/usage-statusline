@@ -1,5 +1,5 @@
 #!/bin/bash
-# Claude Code 상태줄: 5시간/주간 사용량(실제 토큰/추정 한도)·세션·맥락을 두 줄로 표시
+# Claude Code 상태줄: 5시간/주간 사용량(실제 사용 토큰)·세션·맥락을 두 줄로 표시
 input=$(cat)
 read -r -d '' PY <<'PYEOF'
 import json,sys,time,os,datetime
@@ -107,12 +107,10 @@ def refresh_usage():
         os.replace(tmp,pth)
 try: RC=json.load(open(RC_PATH))
 except Exception: RC={}
-def usage_text(k,u,v):
-    # 실제 사용량/추정 한도 (퍼센트가 1% 미만이면 한도는 숨김)
+def usage_text(u):
+    # 실제 사용 토큰만 표시 (한도 추정치는 표시하지 않음)
     if not _num(u): return ""
-    s=kfmt(u)
-    if v>=1 and u>0: s+="/≈"+kfmt(u*100.0/v)
-    return " "+C_SUB+s+RS
+    return " "+C_SUB+kfmt(u)+RS
 def part(label,k,weekly):
     o=rl.get(k) or {}
     v=o.get("used_percentage"); r=o.get("resets_at")
@@ -120,7 +118,7 @@ def part(label,k,weekly):
         return C_LBL+label+RS+" "+C_SUB+"첫 답변 후 표시"+RS, False
     s=C_LBL+label+RS+" "+bar(v)+col(v)+" "+str(int(round(v)))+"%"+RS
     if _num(r) and RC.get("r7" if weekly else "r5")==int(r):
-        s+=usage_text(k,RC.get("u7" if weekly else "u5"),v)
+        s+=" · "+usage_text(RC.get("u7" if weekly else "u5")).lstrip()
     if isinstance(r,(int,float)):
         t=time.localtime(r)
         if weekly:
