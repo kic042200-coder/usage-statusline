@@ -1,6 +1,6 @@
 ---
 name: usage-statusline
-description: Claude Code 하단 상태줄에 5시간·주간 사용량(색 막대)과 리셋 시각(D-day)을 표시하도록 설치합니다. 사용자가 /usage-statusline 을 입력하거나 사용량 상태줄 설치를 원할 때 사용.
+description: Claude Code 하단 상태줄에 5시간·주간 사용량(색 막대)과 남은 리셋 시간, 둘째 줄에 대화 맥락 사용량·이번 작업 토큰을 표시하도록 설치합니다. 사용자가 /usage-statusline 을 입력하거나 사용량 상태줄 설치를 원할 때 사용.
 ---
 
 # 사용량 상태줄 설치
@@ -12,8 +12,14 @@ description: Claude Code 하단 상태줄에 5시간·주간 사용량(색 막�
 3. **백업**: `~/.claude/settings.json` 이 있으면 `~/.claude/settings.json.bak-<YYYYMMDD-HHMMSS>` 로 복사해 백업한다. 없으면 `{}` 내용으로 새로 만든다.
 4. **기존 설정 확인**: settings.json 에 이미 `statusLine` 이 있으면 그 내용을 사용자에게 보여 주고, 바꿔도 되는지 먼저 묻는다. 거절하면 여기서 중단한다.
 5. **설정 적용**: `statusLine` 을 `{"type":"command","command":"<홈 절대경로>/.claude/usage-statusline/statusline.sh"}` 로 설정한다(`~` 를 실제 절대경로로 펼쳐서). 다른 설정은 그대로 보존한다(JSON을 읽어 키만 바꾸고 다시 저장).
-6. **동작 확인**: 샘플 JSON으로 스크립트를 실행해 한 줄이 나오는지 확인한다.
+6. **동작 확인**: 샘플 JSON으로 스크립트를 실행해 두 줄이 나오는지 확인한다.
    `echo '{"model":{"display_name":"Opus"},"rate_limits":{"five_hour":{"used_percentage":22,"resets_at":1999999999},"seven_day":{"used_percentage":61,"resets_at":1999999999}}}' | ~/.claude/usage-statusline/statusline.sh`
+   표시 예시:
+   ```
+   Opus 5.5 │ 5시간 █▌░░░░ 24%  2h 49m 후 리셋 │ 주간 ███▊░░ 62%  4d 후 리셋
+   맥락 ▌░░░░░ 8% 84k/1M │ 이번 작업 4.8k │ 캐시 재사용 412.6k
+   ```
+   둘째 줄: 맥락 = 지금 대화가 Claude 기억 공간을 얼마나 썼는지, 이번 작업 = 방금 질문에 쓴 토큰, 캐시 재사용 = 이미 읽어 둔 내용을 다시 쓴 양(훨씬 저렴).
 7. **안내**: "메시지를 하나 보내면 하단에 나타나요. 첫 답변 전에는 '첫 답변 후 표시'라고 보이는 게 정상이에요."
 
 ## 제거 방법
